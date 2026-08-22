@@ -76,9 +76,10 @@ const map = { all: 'key-filter-all', on: 'key-filter-on', off: 'key-filter-off' 
 Object.keys(map).forEach(k => {
 const btn = document.getElementById(map[k]);
 if (!btn) return;
+btn.setAttribute('aria-pressed', k === keyFilter ? 'true' : 'false');
 btn.className = k === keyFilter
-? "px-2.5 py-1 text-[11px] font-bold rounded-lg transition bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm"
-: "px-2.5 py-1 text-[11px] font-bold rounded-lg transition text-zinc-500";
+? "px-2.5 py-1.5 text-[11px] font-bold rounded-lg transition min-h-[36px] accent-btn shadow-sm"
+: "px-2.5 py-1.5 text-[11px] font-bold rounded-lg transition min-h-[36px] text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300";
 });
 }
 function renderScriptSkeleton() {
@@ -132,7 +133,6 @@ hideSyncWarning();
 renderScripts();
 renderDashboard();
 } catch (e) {
-// but tell the user plainly instead of pretending everything's fine.
 showSyncWarning('⚠ Not connected to shared script storage (' + e.message + '). Showing local data only — uploads will not be visible to other devices until this is fixed.');
 const cached = JSON.parse(SafeStorage.getItem('mirage_scripts'));
 if (cached) scripts = cached;
@@ -167,6 +167,8 @@ updateAuthUI();
 updateKeyFilterButtons();
 const sortMenuFirstCheck = document.querySelector('#sort-menu .sort-check');
 if (sortMenuFirstCheck) sortMenuFirstCheck.classList.remove('hidden');
+const keyMenuFirstCheck = document.querySelector('#key-menu .key-option-check');
+if (keyMenuFirstCheck) keyMenuFirstCheck.classList.remove('hidden');
 renderScriptSkeleton();
 renderDashboard();
 loadScriptsFromServer();
@@ -175,10 +177,12 @@ setInterval(loadScriptsFromServer, 8000);
 function switchTab(tabId) {
 ['explore', 'upload', 'dashboard'].forEach(t => {
 document.getElementById(`tab-${t}`).classList.add('hidden');
-document.getElementById(`nav-${t}`).className = "w-full flex items-center justify-center md:justify-start space-x-2.5 px-4 py-2.5 rounded-xl font-medium text-sm transition text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/50 dark:hover:bg-zinc-900/50 whitespace-nowrap";
+document.getElementById(`nav-${t}`).className = "flex-1 min-w-0 md:w-full flex items-center justify-center md:justify-start space-x-2 sm:space-x-2.5 px-2 sm:px-4 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/50 dark:hover:bg-zinc-900/50 whitespace-nowrap";
+document.getElementById(`nav-${t}`).setAttribute('aria-current', 'false');
 });
 document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-document.getElementById(`nav-${tabId}`).className = "w-full flex items-center justify-center md:justify-start space-x-2.5 px-4 py-2.5 rounded-xl font-medium text-sm transition bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm whitespace-nowrap";
+document.getElementById(`nav-${tabId}`).className = "flex-1 min-w-0 md:w-full flex items-center justify-center md:justify-start space-x-2 sm:space-x-2.5 px-2 sm:px-4 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition accent-btn shadow-sm whitespace-nowrap";
+document.getElementById(`nav-${tabId}`).setAttribute('aria-current', 'true');
 }
 function toggleDarkMode() {
 document.documentElement.classList.toggle('dark');
@@ -214,7 +218,17 @@ document.querySelectorAll('[id$="-arrow"], #key-arrow, #reg-month-arrow, #reg-da
 function selectKeyOption(val) {
 document.getElementById('selected-key-val').innerText = val;
 document.getElementById('key-system-select').value = val;
-closeMenu(document.getElementById('key-menu'));
+document.querySelectorAll('.key-option-check').forEach(c => c.classList.add('hidden'));
+const menu = document.getElementById('key-menu');
+if (menu) {
+menu.querySelectorAll('div[onclick^="selectKeyOption"]').forEach(row => {
+if (row.textContent.trim().startsWith(val)) {
+const check = row.querySelector('.key-option-check');
+if (check) check.classList.remove('hidden');
+}
+});
+}
+closeMenu(menu);
 document.getElementById('key-arrow').classList.remove('rotate-180');
 toggleKeySystemInput(val);
 }
@@ -229,6 +243,12 @@ closeMenu(document.getElementById('sort-menu'));
 document.getElementById('sort-arrow').classList.remove('rotate-180');
 renderScripts();
 }
+function filterRegYearOptions(query) {
+const clean = query.trim();
+document.querySelectorAll('.reg-year-option').forEach(el => {
+el.classList.toggle('hidden', clean !== '' && !el.dataset.year.includes(clean));
+});
+}
 function selectRegDropdown(type, val) {
 document.getElementById(`selected-reg-${type}`).innerText = val;
 document.getElementById(`reg-${type}-input`).value = val;
@@ -238,11 +258,14 @@ document.getElementById(`reg-${type}-arrow`).classList.remove('rotate-180');
 function toggleKeySystemInput(val) {
 const wrapper = document.getElementById('key-link-wrapper');
 const linkInput = document.getElementById('script-key-link');
-if (val === 'ON') {
+if (!wrapper || !linkInput) return;
+if (val === 'On') {
 wrapper.classList.remove('hidden');
+wrapper.style.removeProperty('display');
 linkInput.setAttribute('required', 'true');
 } else {
 wrapper.classList.add('hidden');
+wrapper.style.display = 'none';
 linkInput.removeAttribute('required');
 linkInput.value = '';
 }
@@ -263,7 +286,7 @@ container.innerHTML = `
 `;
 } else {
 container.innerHTML = `
-<button onclick="openAuthModal('login')" class="px-3.5 py-2 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-semibold rounded-xl shadow-sm transition flex items-center space-x-1.5">
+<button onclick="openAuthModal('login')" aria-label="Login or register" class="px-3.5 py-2 accent-btn text-xs font-semibold rounded-xl shadow-sm transition flex items-center space-x-1.5">
 <i class="fa-solid fa-right-to-bracket"></i>
 <span>Login / Register</span>
 </button>
@@ -277,16 +300,16 @@ for (let i = 1; i <= 31; i++) daysHtml += `<div onclick="selectRegDropdown('day'
 let monthsHtml = '';
 months.forEach(m => monthsHtml += `<div onclick="selectRegDropdown('month', '${m}')" class="px-3.5 py-2 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition">${m}</div>`);
 let yearsHtml = '';
-for (let y = 2026; y >= 1950; y--) yearsHtml += `<div onclick="selectRegDropdown('year', '${y}')" class="px-3.5 py-2 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition">${y}</div>`;
+for (let y = 2026; y >= 1950; y--) yearsHtml += `<div onclick="selectRegDropdown('year', '${y}')" data-year="${y}" class="reg-year-option px-3.5 py-2 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition">${y}</div>`;
 showModal("Account Access", `
 <div class="space-y-4">
 <div class="flex rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1">
-<button id="tab-btn-login" onclick="switchAuthModalTab('login')" class="flex-1 py-2 text-xs font-bold rounded-lg transition ${initialTab === 'login' ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm' : 'text-zinc-500'}">Login</button>
-<button id="tab-btn-register" onclick="switchAuthModalTab('register')" class="flex-1 py-2 text-xs font-bold rounded-lg transition ${initialTab === 'register' ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm' : 'text-zinc-500'}">Register</button>
+<button id="tab-btn-login" onclick="switchAuthModalTab('login')" class="flex-1 py-2 text-xs font-bold rounded-lg transition ${initialTab === 'login' ? 'accent-btn shadow-sm' : 'text-zinc-500'}">Login</button>
+<button id="tab-btn-register" onclick="switchAuthModalTab('register')" class="flex-1 py-2 text-xs font-bold rounded-lg transition ${initialTab === 'register' ? 'accent-btn shadow-sm' : 'text-zinc-500'}">Register</button>
 </div>
 <div id="auth-form-login" class="${initialTab === 'login' ? '' : 'hidden'} space-y-3">
 <div class="flex rounded-lg bg-zinc-100 dark:bg-zinc-800 p-1">
-<button type="button" onclick="switchLoginMode('cred')" id="login-mode-cred-btn" class="flex-1 py-1.5 text-[11px] font-bold rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm transition">Standard Login</button>
+<button type="button" onclick="switchLoginMode('cred')" id="login-mode-cred-btn" class="flex-1 py-1.5 text-[11px] font-bold rounded-md accent-btn shadow-sm transition">Standard Login</button>
 <button type="button" onclick="switchLoginMode('token')" id="login-mode-token-btn" class="flex-1 py-1.5 text-[11px] font-bold rounded-md text-zinc-500 transition">Token Login</button>
 </div>
 <form id="form-login-cred" onsubmit="handleLoginSubmit(event)" class="space-y-3">
@@ -298,7 +321,7 @@ showModal("Account Access", `
 <label class="block text-[11px] font-medium mb-1">Password</label>
 <div class="relative">
 <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 pr-10 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs outline-none focus:ring-2 focus:ring-zinc-500 transition">
-<button type="button" tabindex="-1" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition"><i class="fa-solid fa-eye text-xs"></i></button>
+<button type="button" tabindex="-1" onclick="togglePasswordVisibility('login-password', this)" aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition"><i class="fa-solid fa-eye text-xs"></i></button>
 </div>
 </div>
 <button type="submit" class="w-full py-2.5 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 font-semibold rounded-xl text-xs transition shadow-sm">Login to Account</button>
@@ -330,7 +353,7 @@ showModal("Account Access", `
 <label class="block text-[11px] font-medium mb-1">Password</label>
 <div class="relative">
 <input type="password" id="reg-password" required oninput="updatePasswordStrength(this.value)" placeholder="••••••••" class="w-full px-3.5 py-2.5 pr-10 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs outline-none focus:ring-2 focus:ring-zinc-500 transition">
-<button type="button" tabindex="-1" onclick="togglePasswordVisibility('reg-password', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition"><i class="fa-solid fa-eye text-xs"></i></button>
+<button type="button" tabindex="-1" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition"><i class="fa-solid fa-eye text-xs"></i></button>
 </div>
 <div id="reg-password-strength" class="hidden mt-1.5">
 <div class="h-1 w-full bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden"><div id="reg-password-strength-bar" class="h-full transition-all duration-300" style="width:0%"></div></div>
@@ -361,7 +384,7 @@ showModal("Account Access", `
 <span id="selected-reg-year">Year</span>
 <i id="reg-year-arrow" class="fa-solid fa-chevron-down text-[10px] text-zinc-400 transition-transform duration-300"></i>
 </div>
-<div id="reg-year-menu" class="absolute bottom-full left-0 right-0 mb-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-xl hidden z-50 max-h-40 overflow-y-auto">${yearsHtml}</div>
+<div id="reg-year-menu" class="absolute bottom-full left-0 right-0 mb-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-xl hidden z-50 overflow-hidden"><input type="text" oninput="filterRegYearOptions(this.value)" onclick="event.stopPropagation()" placeholder="Search year..." class="w-full px-3 py-2 text-xs bg-zinc-100 dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-700 outline-none sticky top-0"><div class="max-h-36 overflow-y-auto">${yearsHtml}</div></div>
 <input type="hidden" id="reg-year-input" value="2000">
 </div>
 </div>
@@ -419,12 +442,12 @@ function switchLoginMode(mode) {
 if (mode === 'cred') {
 document.getElementById('form-login-cred').classList.remove('hidden');
 document.getElementById('form-login-token').classList.add('hidden');
-document.getElementById('login-mode-cred-btn').className = "flex-1 py-1.5 text-[11px] font-bold rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm transition";
+document.getElementById('login-mode-cred-btn').className = "flex-1 py-1.5 text-[11px] font-bold rounded-md accent-btn shadow-sm transition";
 document.getElementById('login-mode-token-btn').className = "flex-1 py-1.5 text-[11px] font-bold rounded-md text-zinc-500 transition";
 } else {
 document.getElementById('form-login-token').classList.remove('hidden');
 document.getElementById('form-login-cred').classList.add('hidden');
-document.getElementById('login-mode-token-btn').className = "flex-1 py-1.5 text-[11px] font-bold rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm transition";
+document.getElementById('login-mode-token-btn').className = "flex-1 py-1.5 text-[11px] font-bold rounded-md accent-btn shadow-sm transition";
 document.getElementById('login-mode-cred-btn').className = "flex-1 py-1.5 text-[11px] font-bold rounded-md text-zinc-500 transition";
 }
 }
@@ -432,12 +455,12 @@ function switchAuthModalTab(tab) {
 if (tab === 'login') {
 document.getElementById('auth-form-login').classList.remove('hidden');
 document.getElementById('auth-form-register').classList.add('hidden');
-document.getElementById('tab-btn-login').className = "flex-1 py-2 text-xs font-bold rounded-lg transition bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm";
+document.getElementById('tab-btn-login').className = "flex-1 py-2 text-xs font-bold rounded-lg transition accent-btn shadow-sm";
 document.getElementById('tab-btn-register').className = "flex-1 py-2 text-xs font-bold rounded-lg transition text-zinc-500";
 } else {
 document.getElementById('auth-form-register').classList.remove('hidden');
 document.getElementById('auth-form-login').classList.add('hidden');
-document.getElementById('tab-btn-register').className = "flex-1 py-2 text-xs font-bold rounded-lg transition bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm";
+document.getElementById('tab-btn-register').className = "flex-1 py-2 text-xs font-bold rounded-lg transition accent-btn shadow-sm";
 document.getElementById('tab-btn-login').className = "flex-1 py-2 text-xs font-bold rounded-lg transition text-zinc-500";
 }
 }
@@ -542,8 +565,17 @@ const first = clean.charAt(0).toUpperCase() || 'M';
 const last = clean.charAt(clean.length - 1).toUpperCase() || 'L';
 return { first, last };
 }
+function clearSearch() {
+const input = document.getElementById('search-input');
+input.value = '';
+input.focus();
+renderScripts();
+}
 function renderScripts() {
-const query = document.getElementById('search-input').value.toLowerCase();
+const searchInput = document.getElementById('search-input');
+const query = searchInput.value.toLowerCase();
+const clearBtn = document.getElementById('search-input-clear');
+if (clearBtn) clearBtn.classList.toggle('hidden', searchInput.value.length === 0);
 const grid = document.getElementById('script-grid');
 const sortSelect = document.getElementById('sort-select');
 const sortMode = sortSelect ? sortSelect.value : 'newest';
@@ -559,7 +591,14 @@ filtered = filtered.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 document.getElementById('script-count').innerText = `${filtered.length} scripts online`;
 if (filtered.length === 0) {
-grid.innerHTML = `<div class="col-span-full py-12 text-center text-zinc-500 text-xs font-medium">No scripts found matching your search.</div>`;
+grid.innerHTML = `
+<div class="col-span-full py-14 text-center space-y-3">
+<div class="w-12 h-12 mx-auto rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400 text-lg">
+<i class="fa-solid fa-magnifying-glass"></i>
+</div>
+<p class="text-zinc-500 text-xs font-medium">No scripts found matching your search.</p>
+${query ? `<button onclick="clearSearch()" class="text-[11px] font-semibold accent-text hover:underline">Clear search</button>` : ''}
+</div>`;
 return;
 }
 grid.innerHTML = filtered.map(s => {
@@ -571,13 +610,13 @@ imageHtml = renderBadgeHtml(s.name);
 }
 let deleteBtnHtml = '';
 if (currentUser && s.authorId === currentUser.id) {
-deleteBtnHtml = `<button onclick="confirmDeleteScript('${s.id}')" class="px-3 py-2 bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-semibold rounded-xl transition shadow-sm" title="Delete Script"><i class="fa-solid fa-trash text-[11px]"></i></button>`;
+deleteBtnHtml = `<button onclick="confirmDeleteScript('${s.id}')" class="px-3 py-2 bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-semibold rounded-xl transition shadow-sm" title="Delete Script" aria-label="Delete script"><i class="fa-solid fa-trash text-[11px]"></i></button>`;
 }
 const displayName = s.authorNickname ? s.authorNickname : s.author;
 const keyBadge = s.keySystem ? `<span class="absolute top-2 left-2 bg-amber-500/90 backdrop-blur-sm text-[10px] px-2 py-0.5 rounded-md text-white font-semibold shadow-sm"><i class="fa-solid fa-key mr-1"></i> Key System</span>` : '';
 const viewsCount = s.views || 0;
 return `
-<div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between group hover:border-zinc-400 dark:hover:border-zinc-700 transition">
+<div class="script-card bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between group hover:border-zinc-400 dark:hover:border-zinc-700 transition">
 <div>
 <div class="h-36 w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800 relative cursor-pointer" onclick="openScriptDetails('${s.id}')">
 ${imageHtml}
@@ -653,7 +692,7 @@ return { valid: false, message: "Strict Validation Error: Only genuine Lua code 
 }
 return { valid: true };
 }
-function handleUpload(e) {
+async function handleUpload(e) {
 e.preventDefault();
 if (!currentUser) {
 showModal("Authentication Required", "Please login or register to upload scripts to Mirage Hub.");
@@ -669,6 +708,8 @@ if (!check.valid) {
 showModal("Validation Failed", check.message);
 return;
 }
+const submitBtn = document.querySelector('#upload-form button[type="submit"]');
+setButtonLoading(submitBtn, true, 'Publishing...');
 const cleanAuthor = formatUsername(currentUser.username);
 const cleanNickname = currentUser.nickname ? currentUser.nickname : cleanAuthor;
 const newScript = {
@@ -681,17 +722,20 @@ authorNickname: cleanNickname,
 authorId: currentUser.id,
 authorAvatar: currentUser.avatar,
 date: new Date().toISOString().split('T')[0],
-keySystem: keySystemVal === 'ON',
-keyLink: keySystemVal === 'ON' ? keyLink : '',
+keySystem: keySystemVal === 'On',
+keyLink: keySystemVal === 'On' ? keyLink : '',
 views: 0,
 viewedBy: [],
 comments: []
 };
 scripts.unshift(newScript);
-syncScriptsToServer();
+await syncScriptsToServer();
+setButtonLoading(submitBtn, false);
 document.getElementById('upload-form').reset();
-selectKeyOption('OFF');
+selectKeyOption('Off');
 document.getElementById('script-name-counter').innerText = '0/60';
+const codeCounterEl = document.getElementById('script-code-counter');
+if (codeCounterEl) codeCounterEl.innerText = '0 characters';
 document.getElementById('script-image-preview-wrap').classList.add('hidden');
 switchTab('explore');
 renderScripts();
@@ -711,9 +755,10 @@ showModal("Confirm Deletion", `
 function deleteScript(id) {
 scripts = scripts.filter(s => s.id !== id);
 syncScriptsToServer();
+closeModal();
 renderScripts();
 renderDashboard();
-showModal("Deleted", "Your script has been successfully removed.");
+showToast("Script removed");
 }
 function handleCopyAction(scriptId, encodedCode, hasKeySystem, encodedKeyLink) {
 if (hasKeySystem) {
@@ -742,9 +787,9 @@ document.body.appendChild(textArea);
 textArea.select();
 try {
 document.execCommand('copy');
-showModal("Copied!", "Loadstring copied successfully to your clipboard!");
+showToast("Loadstring copied to clipboard");
 } catch (err) {
-showModal("Error", "Failed to copy loadstring.");
+showToast("Failed to copy loadstring", "error");
 }
 document.body.removeChild(textArea);
 }
@@ -752,9 +797,10 @@ function openScriptDetails(id) {
 const script = scripts.find(s => s.id === id);
 if (!script) return;
 const viewerId = currentUser ? currentUser.id : getGuestId();
+const isOwnScript = currentUser && script.authorId && currentUser.id === script.authorId;
 if (!script.viewedBy) script.viewedBy = [];
 if (!script.views) script.views = script.viewedBy.length || 0;
-if (!script.viewedBy.includes(viewerId)) {
+if (!isOwnScript && !script.viewedBy.includes(viewerId)) {
 script.viewedBy.push(viewerId);
 script.views += 1;
 syncScriptsToServer();
@@ -764,7 +810,7 @@ let bannerContent = script.image && script.image.trim() !== ''
 ? `<img src="${script.image}" class="w-full h-40 object-cover rounded-xl shadow-sm" onerror="this.style.display='none'">`
 : `<div class="w-full h-28 rounded-xl flex items-center justify-center bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 font-mono text-4xl font-bold tracking-widest shadow-inner">${getAutoBadge(script.name).first}${getAutoBadge(script.name).last}</div>`;
 const displayAuthorName = script.authorNickname ? script.authorNickname : script.author;
-const keySystemNotice = script.keySystem ? `<div class="bg-amber-500/10 border border-amber-500/30 text-amber-500 p-2.5 rounded-xl text-xs flex items-center justify-between"><span class="font-semibold"><i class="fa-solid fa-key mr-1.5"></i> Protected by Key System</span><a href="${script.keyLink}" target="_blank" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-semibold transition">Get Key</a></div>` : '';
+const keySystemNotice = script.keySystem ? `<div class="bg-amber-500/10 border border-amber-500/30 text-amber-500 p-2.5 rounded-xl text-xs flex items-center justify-between"><span class="font-semibold"><i class="fa-solid fa-key mr-1.5"></i> Key System</span><a href="${script.keyLink}" target="_blank" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-semibold transition">Get Key</a></div>` : '';
 showModal(script.name, `
 <div class="space-y-4">
 ${bannerContent}
@@ -777,7 +823,7 @@ ${keySystemNotice}
 <div class="text-[10px] text-zinc-500 font-medium">Uploaded ${script.date} • <i class="fa-solid fa-eye ml-1"></i> ${script.views} Views</div>
 </div>
 </div>
-<button onclick="handleCopyAction('${script.id}', '${encodeURIComponent(script.code)}', ${script.keySystem}, '${encodeURIComponent(script.keyLink || '')}')" class="px-3.5 py-1.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-xl text-xs font-semibold shadow-sm hover:opacity-90 transition">Copy Loadstring</button>
+<button onclick="handleCopyAction('${script.id}', '${encodeURIComponent(script.code)}', ${script.keySystem}, '${encodeURIComponent(script.keyLink || '')}')" class="px-3.5 py-1.5 accent-btn rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5"><i class="fa-solid fa-copy text-[11px]"></i><span>Copy Loadstring</span></button>
 </div>
 <div class="space-y-1.5">
 <label class="block font-bold text-[11px] uppercase tracking-wider text-zinc-400">Lua Code / Source</label>
@@ -785,29 +831,55 @@ ${keySystemNotice}
 </div>
 <div class="space-y-3 pt-3 border-t border-zinc-200 dark:border-zinc-800">
 <h4 class="font-bold text-xs">Community Comments (${script.comments ? script.comments.length : 0})</h4>
-<div class="space-y-2 max-h-36 overflow-y-auto pr-1">
-${script.comments && script.comments.length > 0 ? script.comments.map(c => {
+<div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+${script.comments && script.comments.length > 0 ? script.comments.map((c, idx) => {
 const isCreator = c.authorId === script.authorId;
 const cleanCommentAuthor = c.authorNickname ? c.authorNickname : formatUsername(c.author);
 const authorDisplay = isCreator ? `${cleanCommentAuthor} (Created this Script)` : cleanCommentAuthor;
 const creatorBadgeClass = isCreator ? 'text-indigo-500 dark:text-indigo-400 font-bold' : 'text-zinc-500 dark:text-zinc-400 font-semibold';
+const repliesHtml = c.replies && c.replies.length > 0 ? c.replies.map(r => {
+const rIsCreator = r.authorId === script.authorId;
+const cleanReplyAuthor = r.authorNickname ? r.authorNickname : formatUsername(r.author);
+const replyAuthorDisplay = rIsCreator ? `${cleanReplyAuthor} (Created this Script)` : cleanReplyAuthor;
+const replyBadgeClass = rIsCreator ? 'text-indigo-500 dark:text-indigo-400 font-bold' : 'text-zinc-500 dark:text-zinc-400 font-semibold';
+return `
+<div class="flex items-start gap-2 pl-4 sm:pl-7 mt-2 border-l-2 border-zinc-200 dark:border-zinc-700">
+<img src="${r.authorAvatar || 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f47b.png'}" class="w-4 h-4 rounded-full object-cover shadow-sm mt-0.5 flex-shrink-0 cursor-pointer" onclick="viewAuthorProfile('${r.authorId || ''}', '${r.author}', '${r.authorNickname || r.author}', '${r.authorAvatar || 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f47b.png'}')">
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<span class="text-[10px] ${replyBadgeClass} truncate">${escapeHtml(replyAuthorDisplay)}</span>
+<span class="text-[9px] text-zinc-400 font-medium flex-shrink-0">${r.date}</span>
+</div>
+<p class="text-[11px] text-zinc-800 dark:text-zinc-200 break-words">${escapeHtml(r.text)}</p>
+</div>
+</div>
+`;
+}).join('') : '';
 return `
 <div class="bg-zinc-100 dark:bg-zinc-800/50 p-2.5 rounded-xl text-xs space-y-1 border border-zinc-200/30 dark:border-zinc-800/30">
-<div class="flex items-center justify-between">
-<div class="flex items-center space-x-2 cursor-pointer group" onclick="viewAuthorProfile('${c.authorId || ''}', '${c.author}', '${c.authorNickname || c.author}', '${c.authorAvatar || 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f47b.png'}')">
-<img src="${c.authorAvatar || 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f47b.png'}" class="w-5 h-5 rounded-full object-cover shadow-sm group-hover:scale-105 transition">
-<span class="text-[10px] ${creatorBadgeClass} hover:underline">${escapeHtml(authorDisplay)}</span>
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center space-x-2 cursor-pointer group min-w-0" onclick="viewAuthorProfile('${c.authorId || ''}', '${c.author}', '${c.authorNickname || c.author}', '${c.authorAvatar || 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f47b.png'}')">
+<img src="${c.authorAvatar || 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f47b.png'}" class="w-5 h-5 rounded-full object-cover shadow-sm group-hover:scale-105 transition flex-shrink-0">
+<span class="text-[10px] ${creatorBadgeClass} hover:underline truncate">${escapeHtml(authorDisplay)}</span>
 </div>
-<span class="text-[10px] text-zinc-400 font-medium">${c.date}</span>
+<span class="text-[10px] text-zinc-400 font-medium flex-shrink-0">${c.date}</span>
 </div>
-<p class="text-zinc-800 dark:text-zinc-200 pl-7">${escapeHtml(c.text)}</p>
+<p class="text-zinc-800 dark:text-zinc-200 pl-7 break-words">${escapeHtml(c.text)}</p>
+<div class="pl-7">
+<button onclick="toggleReplyBox(${idx})" class="text-[10px] font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition min-h-[24px]"><i class="fa-solid fa-reply mr-1"></i>Reply</button>
+</div>
+${repliesHtml}
+<div id="reply-box-${idx}" class="hidden pl-4 sm:pl-7 pt-1.5 flex gap-1.5">
+<input type="text" id="reply-input-${idx}" placeholder="Reply to ${escapeHtml(cleanCommentAuthor)}..." class="flex-1 min-w-0 px-2.5 py-1.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg text-[11px] outline-none focus:ring-2 focus:ring-zinc-500 transition">
+<button onclick="postReply('${script.id}', ${idx})" class="px-2.5 py-1.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-lg text-[10px] font-semibold transition shadow-sm flex-shrink-0">Send</button>
+</div>
 </div>
 `;
 }).join('') : '<p class="text-[11px] text-zinc-500 italic font-medium">No comments yet. Be the first to review!</p>'}
 </div>
 <div class="flex gap-2">
-<input type="text" id="comment-input" placeholder="Write a comment..." class="flex-1 px-3 py-2 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs outline-none focus:ring-2 focus:ring-zinc-500 transition">
-<button onclick="postComment('${script.id}')" class="px-3.5 py-2 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 rounded-xl text-xs font-semibold transition shadow-sm">Post</button>
+<input type="text" id="comment-input" placeholder="Write a comment..." class="flex-1 min-w-0 px-3 py-2 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs outline-none focus:ring-2 focus:ring-zinc-500 transition">
+<button onclick="postComment('${script.id}')" class="px-3.5 py-2 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 rounded-xl text-xs font-semibold transition shadow-sm flex-shrink-0">Post</button>
 </div>
 </div>
 </div>
@@ -837,6 +909,42 @@ date: new Date().toISOString().split('T')[0]
 });
 syncScriptsToServer();
 input.value = '';
+openScriptDetails(scriptId);
+renderScripts();
+}
+function toggleReplyBox(idx) {
+const box = document.getElementById(`reply-box-${idx}`);
+if (!box) return;
+box.classList.toggle('hidden');
+if (!box.classList.contains('hidden')) {
+const input = document.getElementById(`reply-input-${idx}`);
+if (input) input.focus();
+}
+}
+function postReply(scriptId, idx) {
+const input = document.getElementById(`reply-input-${idx}`);
+if (!input) return;
+const text = input.value.trim();
+if (!text) return;
+if (!currentUser) {
+SafeStorage.setItem('mirage_pending_comment_script', scriptId);
+openAuthModal('login');
+return;
+}
+const script = scripts.find(s => s.id === scriptId);
+if (!script || !script.comments || !script.comments[idx]) return;
+const cleanCommenter = formatUsername(currentUser.username);
+const commenterNick = currentUser.nickname ? currentUser.nickname : cleanCommenter;
+if (!script.comments[idx].replies) script.comments[idx].replies = [];
+script.comments[idx].replies.push({
+authorId: currentUser.id,
+author: cleanCommenter,
+authorNickname: commenterNick,
+authorAvatar: currentUser.avatar,
+text,
+date: new Date().toISOString().split('T')[0]
+});
+syncScriptsToServer();
 openScriptDetails(scriptId);
 renderScripts();
 }
@@ -916,7 +1024,7 @@ container.innerHTML = `
 </div>
 <div class="flex items-center gap-2">
 <input type="password" id="secret-token-field" readonly value="${userToken}" class="w-full px-3.5 py-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs font-mono outline-none">
-<button onclick="toggleTokenVisibility()" class="px-3.5 py-2 bg-zinc-200 dark:bg-zinc-700 hover:bg-zinc-300 dark:hover:bg-zinc-600 rounded-xl text-xs font-semibold transition" title="Toggle Visibility">
+<button onclick="toggleTokenVisibility()" aria-label="Toggle token visibility" class="px-3.5 py-2 bg-zinc-200 dark:bg-zinc-700 hover:bg-zinc-300 dark:hover:bg-zinc-600 rounded-xl text-xs font-semibold transition" title="Toggle Visibility">
 <i id="token-eye-icon" class="fa-solid fa-eye"></i>
 </button>
 <button onclick="copySecretToken('${userToken}', this)" class="px-3.5 py-2 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 rounded-xl text-xs font-semibold transition shadow-sm" title="Copy Token">
@@ -1206,10 +1314,10 @@ btn.innerHTML = '<i class="fa-solid fa-check"></i>';
 btn.disabled = true;
 setTimeout(() => { btn.innerHTML = original; btn.disabled = false; }, 1500);
 } else {
-showModal("Copied!", "Secret Login Token copied to your clipboard!");
+showToast("Login token copied to clipboard");
 }
 } catch (err) {
-showModal("Error", "Failed to copy token.");
+showToast("Failed to copy token", "error");
 }
 document.body.removeChild(textArea);
 }
@@ -1307,6 +1415,51 @@ const modal = document.getElementById('modal');
 if (modal.classList.contains('hidden')) return;
 modal.classList.remove('modal-visible');
 setTimeout(() => modal.classList.add('hidden'), 200);
+}
+document.addEventListener('keydown', (e) => {
+if (e.key === 'Escape') {
+const modal = document.getElementById('modal');
+if (modal && !modal.classList.contains('hidden')) closeModal();
+}
+});
+document.addEventListener('DOMContentLoaded', () => {
+const modal = document.getElementById('modal');
+if (modal) {
+modal.addEventListener('mousedown', (e) => {
+if (e.target === modal) closeModal();
+});
+}
+});
+function setButtonLoading(btn, isLoading, loadingText) {
+if (!btn) return;
+if (isLoading) {
+btn.dataset.originalHtml = btn.innerHTML;
+btn.disabled = true;
+btn.classList.add('btn-loading');
+btn.innerHTML = `<span class="btn-spinner"></span><span>${loadingText || 'Please wait...'}</span>`;
+} else {
+btn.disabled = false;
+btn.classList.remove('btn-loading');
+if (btn.dataset.originalHtml) btn.innerHTML = btn.dataset.originalHtml;
+}
+}
+function showToast(message, type = 'success') {
+let container = document.getElementById('toast-container');
+if (!container) {
+container = document.createElement('div');
+container.id = 'toast-container';
+document.body.appendChild(container);
+}
+const icon = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check';
+const toast = document.createElement('div');
+toast.className = `toast toast-${type}`;
+toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
+container.appendChild(toast);
+requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('toast-visible')));
+setTimeout(() => {
+toast.classList.remove('toast-visible');
+setTimeout(() => toast.remove(), 200);
+}, 2600);
 }
 function escapeHtml(text) {
 const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
