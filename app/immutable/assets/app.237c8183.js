@@ -165,6 +165,8 @@ SafeStorage.setItem('mirage_registered_users', JSON.stringify(registeredUsers));
 }
 updateAuthUI();
 updateKeyFilterButtons();
+const sortMenuFirstCheck = document.querySelector('#sort-menu .sort-check');
+if (sortMenuFirstCheck) sortMenuFirstCheck.classList.remove('hidden');
 renderScriptSkeleton();
 renderDashboard();
 loadScriptsFromServer();
@@ -215,6 +217,17 @@ document.getElementById('key-system-select').value = val;
 closeMenu(document.getElementById('key-menu'));
 document.getElementById('key-arrow').classList.remove('rotate-180');
 toggleKeySystemInput(val);
+}
+function selectSortOption(event, val, label, icon) {
+document.getElementById('selected-sort-val').innerText = label;
+document.getElementById('sort-select').value = val;
+const iconEl = document.getElementById('sort-selected-icon');
+iconEl.className = `fa-solid ${icon} text-[11px] text-zinc-500`;
+document.querySelectorAll('#sort-menu .sort-check').forEach(c => c.classList.add('hidden'));
+event.currentTarget.querySelector('.sort-check').classList.remove('hidden');
+closeMenu(document.getElementById('sort-menu'));
+document.getElementById('sort-arrow').classList.remove('rotate-180');
+renderScripts();
 }
 function selectRegDropdown(type, val) {
 document.getElementById(`selected-reg-${type}`).innerText = val;
