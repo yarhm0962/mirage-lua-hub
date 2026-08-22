@@ -147,35 +147,45 @@ document.getElementById(`nav-${tabId}`).className = "w-full flex items-center ju
 function toggleDarkMode() {
 document.documentElement.classList.toggle('dark');
 }
+function openMenu(menu) {
+if (!menu || !menu.classList.contains('hidden')) return;
+menu.classList.remove('hidden');
+requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('menu-visible')));
+}
+function closeMenu(menu) {
+if (!menu || menu.classList.contains('hidden')) return;
+menu.classList.remove('menu-visible');
+setTimeout(() => menu.classList.add('hidden'), 150);
+}
 function toggleDropdown(event, menuId, arrowId) {
 if (event) event.stopPropagation();
 const targetMenu = document.getElementById(menuId);
 const targetArrow = document.getElementById(arrowId);
 const isOpen = !targetMenu.classList.contains('hidden');
-document.querySelectorAll('[id$="-menu"], #key-menu, #reg-month-menu, #reg-day-menu, #reg-year-menu').forEach(m => m.classList.add('hidden'));
+document.querySelectorAll('[id$="-menu"], #key-menu, #reg-month-menu, #reg-day-menu, #reg-year-menu').forEach(m => closeMenu(m));
 document.querySelectorAll('[id$="-arrow"], #key-arrow, #reg-month-arrow, #reg-day-arrow, #reg-year-arrow').forEach(a => a.classList.remove('rotate-180'));
 if (!isOpen) {
-targetMenu.classList.remove('hidden');
+openMenu(targetMenu);
 targetArrow.classList.add('rotate-180');
 }
 }
 function closeAllDropdowns(event) {
 if (!event.target.closest('[id*="custom-dropdown"]') && !event.target.closest('[id$="-menu"]')) {
-document.querySelectorAll('[id$="-menu"], #key-menu, #reg-month-menu, #reg-day-menu, #reg-year-menu').forEach(m => m.classList.add('hidden'));
+document.querySelectorAll('[id$="-menu"], #key-menu, #reg-month-menu, #reg-day-menu, #reg-year-menu').forEach(m => closeMenu(m));
 document.querySelectorAll('[id$="-arrow"], #key-arrow, #reg-month-arrow, #reg-day-arrow, #reg-year-arrow').forEach(a => a.classList.remove('rotate-180'));
 }
 }
 function selectKeyOption(val) {
 document.getElementById('selected-key-val').innerText = val;
 document.getElementById('key-system-select').value = val;
-document.getElementById('key-menu').classList.add('hidden');
+closeMenu(document.getElementById('key-menu'));
 document.getElementById('key-arrow').classList.remove('rotate-180');
 toggleKeySystemInput(val);
 }
 function selectRegDropdown(type, val) {
 document.getElementById(`selected-reg-${type}`).innerText = val;
 document.getElementById(`reg-${type}-input`).value = val;
-document.getElementById(`reg-${type}-menu`).classList.add('hidden');
+closeMenu(document.getElementById(`reg-${type}-menu`));
 document.getElementById(`reg-${type}-arrow`).classList.remove('rotate-180');
 }
 function toggleKeySystemInput(val) {
@@ -1140,10 +1150,16 @@ document.getElementById('modal-body').innerHTML = bodyHtml;
 const modal = document.getElementById('modal');
 const modalBox = document.getElementById('modal-box');
 modalBox.classList.remove('animate-shake');
-modal.classList.contains('hidden') && modal.classList.remove('hidden');
+if (modal.classList.contains('hidden')) {
+modal.classList.remove('hidden');
+requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add('modal-visible')));
+}
 }
 function closeModal() {
-document.getElementById('modal').classList.add('hidden');
+const modal = document.getElementById('modal');
+if (modal.classList.contains('hidden')) return;
+modal.classList.remove('modal-visible');
+setTimeout(() => modal.classList.add('hidden'), 200);
 }
 function escapeHtml(text) {
 const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
