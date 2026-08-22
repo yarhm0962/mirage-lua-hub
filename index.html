@@ -69,11 +69,30 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-zinc-900 p-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
                     <span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 mr-1">Sort:</span>
-                    <select id="sort-select" onchange="renderScripts()" class="px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-zinc-500 transition cursor-pointer">
-                        <option value="newest">Newest</option>
-                        <option value="views">Most Viewed</option>
-                        <option value="alpha">Alphabetical</option>
-                    </select>
+                    <div class="relative" id="custom-dropdown-container-sort">
+                        <div onclick="toggleDropdown(event, 'sort-menu', 'sort-arrow')" class="min-w-[132px] px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs font-medium flex items-center justify-between gap-2 cursor-pointer select-none transition hover:border-zinc-400">
+                            <span class="flex items-center gap-1.5">
+                                <i id="sort-selected-icon" class="fa-solid fa-clock text-[11px] text-zinc-500"></i>
+                                <span id="selected-sort-val">Newest</span>
+                            </span>
+                            <i id="sort-arrow" class="fa-solid fa-chevron-down text-[10px] text-zinc-400 transition-transform duration-300"></i>
+                        </div>
+                        <div id="sort-menu" class="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-xl hidden z-20 overflow-hidden">
+                            <div onclick="selectSortOption(event, 'newest', 'Newest', 'fa-clock')" class="flex items-center justify-between px-3.5 py-2 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition font-medium">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-clock w-3.5 text-zinc-400"></i>Newest</span>
+                                <i class="fa-solid fa-check text-[10px] text-zinc-900 dark:text-zinc-100 sort-check hidden"></i>
+                            </div>
+                            <div onclick="selectSortOption(event, 'views', 'Most Viewed', 'fa-fire')" class="flex items-center justify-between px-3.5 py-2 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition font-medium">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-fire w-3.5 text-zinc-400"></i>Most Viewed</span>
+                                <i class="fa-solid fa-check text-[10px] text-zinc-900 dark:text-zinc-100 sort-check hidden"></i>
+                            </div>
+                            <div onclick="selectSortOption(event, 'alpha', 'Alphabetical', 'fa-arrow-down-a-z')" class="flex items-center justify-between px-3.5 py-2 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition font-medium">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-arrow-down-a-z w-3.5 text-zinc-400"></i>Alphabetical</span>
+                                <i class="fa-solid fa-check text-[10px] text-zinc-900 dark:text-zinc-100 sort-check hidden"></i>
+                            </div>
+                        </div>
+                        <input type="hidden" id="sort-select" value="newest">
+                    </div>
                     <span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 ml-2 mr-1">Key System:</span>
                     <div class="flex rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1">
                         <button type="button" onclick="setKeyFilter('all')" id="key-filter-all" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition">All</button>
