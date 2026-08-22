@@ -33,7 +33,7 @@
         </div>
 
         <div class="flex items-center space-x-2.5">
-            <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-xl bg-zinc-200 dark:bg-zinc-900 hover:bg-zinc-300 dark:hover:bg-zinc-800 flex items-center justify-center transition shadow-sm">
+            <button onclick="toggleDarkMode()" aria-label="Toggle dark mode" class="w-9 h-9 rounded-xl bg-zinc-200 dark:bg-zinc-900 hover:bg-zinc-300 dark:hover:bg-zinc-800 flex items-center justify-center transition shadow-sm">
                 <i class="fa-solid fa-moon dark:hidden text-zinc-700 text-sm"></i>
                 <i class="fa-solid fa-sun hidden dark:block text-amber-400 text-sm"></i>
             </button>
@@ -42,19 +42,19 @@
         </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
-        <aside class="md:col-span-1 space-y-2 flex md:flex-col gap-2 md:gap-0 overflow-x-auto pb-2 md:pb-0">
-            <button onclick="switchTab('explore')" id="nav-explore" class="w-full flex items-center justify-center md:justify-start space-x-2.5 px-4 py-2.5 rounded-xl font-medium text-sm transition bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm whitespace-nowrap">
-                <i class="fa-solid fa-compass w-4"></i>
-                <span>Explore</span>
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-4 gap-6 content-start items-start">
+        <aside class="md:col-span-1 flex md:flex-col gap-2 items-stretch md:sticky md:top-20">
+            <button onclick="switchTab('explore')" id="nav-explore" class="flex-1 min-w-0 md:w-full flex items-center justify-center md:justify-start space-x-2 sm:space-x-2.5 px-2 sm:px-4 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition accent-btn shadow-sm">
+                <i class="fa-solid fa-compass w-4 flex-shrink-0"></i>
+                <span class="truncate">Explore</span>
             </button>
-            <button onclick="switchTab('upload')" id="nav-upload" class="w-full flex items-center justify-center md:justify-start space-x-2.5 px-4 py-2.5 rounded-xl font-medium text-sm transition text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/50 dark:hover:bg-zinc-900/50 whitespace-nowrap">
-                <i class="fa-solid fa-cloud-arrow-up w-4"></i>
-                <span>Upload</span>
+            <button onclick="switchTab('upload')" id="nav-upload" class="flex-1 min-w-0 md:w-full flex items-center justify-center md:justify-start space-x-2 sm:space-x-2.5 px-2 sm:px-4 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/50 dark:hover:bg-zinc-900/50">
+                <i class="fa-solid fa-cloud-arrow-up w-4 flex-shrink-0"></i>
+                <span class="truncate">Upload</span>
             </button>
-            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center justify-center md:justify-start space-x-2.5 px-4 py-2.5 rounded-xl font-medium text-sm transition text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/50 dark:hover:bg-zinc-900/50 whitespace-nowrap">
-                <i class="fa-solid fa-id-card w-4"></i>
-                <span>Profile</span>
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex-1 min-w-0 md:w-full flex items-center justify-center md:justify-start space-x-2 sm:space-x-2.5 px-2 sm:px-4 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/50 dark:hover:bg-zinc-900/50">
+                <i class="fa-solid fa-id-card w-4 flex-shrink-0"></i>
+                <span class="truncate">Profile</span>
             </button>
         </aside>
 
@@ -63,7 +63,10 @@
                 <div class="flex flex-col sm:flex-row justify-between items-center gap-3 bg-white dark:bg-zinc-900 p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
                     <div class="relative w-full sm:w-80">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
-                        <input type="text" id="search-input" oninput="renderScripts()" placeholder="Search Lua scripts or authors..." class="w-full pl-9 pr-4 py-2 bg-zinc-100 dark:bg-zinc-800 border-none rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-zinc-500 outline-none transition">
+                        <input type="text" id="search-input" oninput="renderScripts()" placeholder="Search Lua scripts or authors..." aria-label="Search scripts or authors" class="w-full pl-9 pr-9 py-2 bg-zinc-100 dark:bg-zinc-800 border-none rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                        <button type="button" id="search-input-clear" onclick="clearSearch()" aria-label="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-zinc-300 dark:bg-zinc-700 hover:bg-zinc-400 dark:hover:bg-zinc-600 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition">
+                            <i class="fa-solid fa-xmark text-[9px]"></i>
+                        </button>
                     </div>
                     <div class="text-xs text-zinc-500 dark:text-zinc-400 self-end sm:self-center font-medium" id="script-count">0 scripts online</div>
                 </div>
@@ -93,14 +96,16 @@
                         </div>
                         <input type="hidden" id="sort-select" value="newest">
                     </div>
-                    <span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 ml-2 mr-1">Key System:</span>
-                    <div class="flex rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1">
-                        <button type="button" onclick="setKeyFilter('all')" id="key-filter-all" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition">All</button>
-                        <button type="button" onclick="setKeyFilter('on')" id="key-filter-on" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition">ON</button>
-                        <button type="button" onclick="setKeyFilter('off')" id="key-filter-off" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition">OFF</button>
+                    <div class="flex items-center gap-2 ml-0 sm:ml-2">
+                        <span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 mr-1 whitespace-nowrap">Key System:</span>
+                        <div class="flex rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1">
+                            <button type="button" onclick="setKeyFilter('all')" id="key-filter-all" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg transition min-h-[36px]">All</button>
+                            <button type="button" onclick="setKeyFilter('on')" id="key-filter-on" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg transition min-h-[36px]">On</button>
+                            <button type="button" onclick="setKeyFilter('off')" id="key-filter-off" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg transition min-h-[36px]">Off</button>
+                        </div>
                     </div>
                 </div>
-                <div id="script-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                <div id="script-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
             </div>
 
             <div id="tab-upload" class="hidden space-y-6 bg-white dark:bg-zinc-900 p-5 sm:p-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
@@ -108,7 +113,7 @@
                     <h2 class="text-lg sm:text-xl font-bold">Publish to Mirage Hub</h2>
                     <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Upload your verified loadstring or clean Lua source. Empty image URLs auto-generate custom badge avatars.</p>
                 </div>
-                
+
                 <form id="upload-form" onsubmit="handleUpload(event)" class="space-y-4">
                     <div>
                         <div class="flex justify-between items-center mb-1.5">
@@ -131,7 +136,10 @@
                             <label class="block text-xs sm:text-sm font-medium">Lua Code / Loadstring</label>
                             <span class="text-[11px] text-zinc-500 font-medium"><i class="fa-solid fa-shield-halved"></i> Strict Validation Active</span>
                         </div>
-                        <textarea id="script-code" rows="6" required placeholder="loadstring(game:HttpGet('...'))()" class="w-full font-mono text-xs sm:text-sm p-3.5 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-zinc-500 outline-none transition resize-y"></textarea>
+                        <textarea id="script-code" rows="6" required placeholder="loadstring(game:HttpGet('...'))()" oninput="document.getElementById('script-code-counter').innerText = this.value.length + ' characters'" class="w-full font-mono text-xs sm:text-sm p-3.5 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition resize-y"></textarea>
+                        <div class="flex justify-end mt-1">
+                            <span id="script-code-counter" class="text-[11px] text-zinc-400 font-medium">0 characters</span>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -139,14 +147,14 @@
                             <label class="block text-xs sm:text-sm font-medium mb-1.5">Key System</label>
                             <div class="relative" id="custom-dropdown-container-key">
                                 <div onclick="toggleDropdown(event, 'key-menu', 'key-arrow')" class="w-full px-3.5 py-2.5 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs sm:text-sm flex items-center justify-between cursor-pointer select-none transition hover:border-zinc-400">
-                                    <span id="selected-key-val" class="font-medium">OFF</span>
+                                    <span id="selected-key-val" class="font-medium">Off</span>
                                     <i id="key-arrow" class="fa-solid fa-chevron-down text-xs text-zinc-400 transition-transform duration-300"></i>
                                 </div>
                                 <div id="key-menu" class="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-xl hidden z-20 overflow-hidden">
-                                    <div onclick="selectKeyOption('OFF')" class="px-3.5 py-2 text-xs sm:text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition font-medium">OFF</div>
-                                    <div onclick="selectKeyOption('ON')" class="px-3.5 py-2 text-xs sm:text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition font-medium">ON</div>
+                                    <div onclick="selectKeyOption('Off')" class="flex items-center justify-between px-3.5 py-2.5 text-xs sm:text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition font-medium">Off<i class="fa-solid fa-check text-[10px] accent-text key-option-check"></i></div>
+                                    <div onclick="selectKeyOption('On')" class="flex items-center justify-between px-3.5 py-2.5 text-xs sm:text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition font-medium">On<i class="fa-solid fa-check text-[10px] accent-text key-option-check hidden"></i></div>
                                 </div>
-                                <input type="hidden" id="key-system-select" value="OFF">
+                                <input type="hidden" id="key-system-select" value="Off">
                             </div>
                         </div>
                         <div id="key-link-wrapper" class="hidden">
@@ -155,7 +163,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full py-3 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 font-semibold rounded-xl text-xs sm:text-sm shadow-md transition flex items-center justify-center space-x-2">
+                    <button type="submit" class="w-full py-3 accent-btn font-semibold rounded-xl text-xs sm:text-sm shadow-md transition flex items-center justify-center space-x-2">
                         <i class="fa-solid fa-cloud-arrow-up"></i>
                         <span>Verify & Publish Script</span>
                     </button>
@@ -172,13 +180,14 @@
         <div id="modal-box" class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative space-y-4 max-h-[85vh] overflow-y-auto">
             <div class="flex justify-between items-center sticky top-0 bg-white dark:bg-zinc-900 py-1 border-b border-zinc-200 dark:border-zinc-800 z-10">
                 <h3 id="modal-title" class="text-base sm:text-lg font-bold">Details</h3>
-                <button onclick="closeModal()" class="w-7 h-7 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition">
+                <button onclick="closeModal()" aria-label="Close dialog" class="w-7 h-7 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition">
                     <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
             </div>
             <div id="modal-body" class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 space-y-3"></div>
         </div>
     </div>
-    <script src="/_app/immutable/assets/app.237c8183.js" defer></script>
+    <div id="toast-container" aria-live="polite"></div>
+    <script src="/_app/immutable/assets/app.8b6fdcfa.js" defer></script>
 </body>
 </html>
